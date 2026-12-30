@@ -1,6 +1,6 @@
 # Kishore Kumar A — Portfolio
 
-Personal portfolio website of Kishore Kumar A, Java Full Stack Developer and React Developer from Chennai.
+Personal portfolio website of Kishore Kumar A, Application Developer from Chennai. Studied Java Full Stack; live projects use Node.js, React.js, Next.js, Supabase and APIs.
 
 Live site: https://kishoreo19.github.io/Portfolio-2027/
 
