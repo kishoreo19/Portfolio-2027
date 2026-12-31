@@ -283,17 +283,14 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
     started=true;
     speaking=true; clearTimeout(idleTimer); clearInterval(typeTimer);
     if(video){
-      video.loop=false; video.muted=false; video.currentTime=0;
-      bubble.textContent=sentences2[0];
+      video.loop=false; video.pause(); bubble.textContent=sentences2[0];
+      var gen=(video._gen=(video._gen||0)+1);
+      var begin=function(){ if(gen!==video._gen||!speaking||!heroVisible)return; video.muted=false; var pr=video.play(); if(pr&&pr.catch)pr.catch(function(){ if(fromInteraction)fallbackSpeak(); else {speaking=false;started=false;video.muted=true;video.loop=true;playVideo();armFirstInteraction();idleCycle();} }); };
+      if(video.currentTime>0.05){ var done=false; var onSeek=function(){if(done)return;done=true;video.removeEventListener('seeked',onSeek);begin();}; video.addEventListener('seeked',onSeek); video.currentTime=0; setTimeout(onSeek,700); } else begin();
       video.ontimeupdate=function(){ if(!speaking)return; var t=video.currentTime,idx=0;
         for(var i=0;i<sentTimes.length;i++) if(t>=sentTimes[i]) idx=i;
         if(bubble.textContent!==sentences2[idx]) bubble.textContent=sentences2[idx]; };
-      video.onended=function(){ video.loop=true; video.muted=true; playVideo(); finish(); };
-      var pr=video.play(); if(pr&&pr.catch) pr.catch(function(){
-        if(fromInteraction){ fallbackSpeak(); }
-        else { /* Browser blocked unmuted autoplay: keep muted loop, first interaction anywhere starts voice. */
-          speaking=false; started=false; video.muted=true; video.loop=true; playVideo(); armFirstInteraction(); idleCycle(); }
-      });
+      video.onended=function(){ video.pause(); video.muted=true; video.currentTime=0; bubble.textContent=sentences2[0]; finish(); };
     } else fallbackSpeak();
   }
   function fallbackSpeak(){
