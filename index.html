@@ -247,7 +247,7 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
     "I build live web applications with React, Next.js, Node.js and Supabase.",
     "Scroll down to see my projects!"
   ];
-  var speaking=false, started=false, heroVisible=true, typeTimer=null, idleTimer=null, idleIdx=0;
+  var speaking=false, started=false, heroVisible=true, userInteracted=false, typeTimer=null, idleTimer=null, idleIdx=0;
   var video=document.getElementById('avatarVideo');
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -307,7 +307,7 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   }
   if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices();}; }
   function armFirstInteraction(){
-    function go(){ document.removeEventListener('pointerdown',go,true); document.removeEventListener('touchstart',go,true); document.removeEventListener('keydown',go,true); speak(true); }
+    function go(){ userInteracted=true; document.removeEventListener('pointerdown',go,true); document.removeEventListener('touchstart',go,true); document.removeEventListener('keydown',go,true); speak(true); }
     document.addEventListener('pointerdown',go,true);
     document.addEventListener('touchstart',go,{capture:true,passive:true});
     document.addEventListener('keydown',go,true);
@@ -322,12 +322,14 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
         heroVisible=en.isIntersecting;
         if(!en.isIntersecting){
           if(speaking) stopTalk();
+          started=false;
           if(video){video.muted=true;video.pause();}
           if('speechSynthesis' in window)speechSynthesis.cancel();
-        } else if(!speaking&&!reduced&&video){ video.muted=true; video.loop=true; playVideo(); }
+        } else if(!speaking&&!reduced){ started=false; speak(userInteracted); }
       });
     },{threshold:0.12}).observe(heroEl);
   }
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){userInteracted=true;},{capture:true,passive:true});});
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){ if(speaking)stopTalk(); else if(video)video.muted=true; }
   });
