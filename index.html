@@ -247,7 +247,7 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
     "I build live web applications with React, Next.js, Node.js and Supabase.",
     "Scroll down to see my projects!"
   ];
-  var speaking=false, started=false, heroVisible=true, userInteracted=false, typeTimer=null, idleTimer=null, idleIdx=0;
+  var speaking=false, started=false, heroVisible=true, userInteracted=false, typeTimer=null, idleTimer=null, loopTimer=null, idleIdx=0;
   var video=document.getElementById('avatarVideo');
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -269,12 +269,15 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   }
   function playVideo(){ if(video&&!reduced){ var pr=video.play(); if(pr&&pr.catch)pr.catch(function(){}); } }
   function finish(){
-    speaking=false;
-    idleTimer=setTimeout(idleCycle,1600);
+    speaking=false; started=false;
+    clearTimeout(loopTimer);
+    if(heroVisible&&!document.hidden&&!reduced){
+      loopTimer=setTimeout(function(){ if(heroVisible&&!speaking) speak(userInteracted); },2500);
+    }
   }
   var sentences2=["Hi, I'm Kishore Kumar, an Application Developer from Chennai.","I build live web applications with React, Next.js, Node.js and Supabase.","Welcome to my portfolio!"];
   var sentTimes=[0,4.1,9.3];
-  function stopTalk(){ if(video){video.muted=true;video.loop=true; if(heroVisible)playVideo(); else video.pause();} if('speechSynthesis' in window)speechSynthesis.cancel(); clearTimeout(idleTimer); finish(); }
+  function stopTalk(){ clearTimeout(loopTimer); speaking=false; started=false; if(video){video.muted=true;video.loop=true; if(heroVisible&&!document.hidden)playVideo(); else video.pause();} if('speechSynthesis' in window)speechSynthesis.cancel(); clearTimeout(idleTimer); }
   function speak(fromInteraction){
     if(speaking||started||!heroVisible) return;
     started=true;
@@ -321,6 +324,7 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
       entries.forEach(function(en){
         heroVisible=en.isIntersecting;
         if(!en.isIntersecting){
+          clearTimeout(loopTimer);
           if(speaking) stopTalk();
           started=false;
           if(video){video.muted=true;video.pause();}
